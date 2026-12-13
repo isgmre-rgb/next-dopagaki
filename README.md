@@ -50,3 +50,18 @@ npm test                      # ゲームロジックのテスト（Node 20+）
 - `sw.js` … オフライン用のキャッシュ
 
 GitHub Pages（Settings → Pages → Branch: `main` / root）でそのまま公開できます。
+
+### Android APK
+
+`android/build_apk.py` で、原作APKのWebViewアプリを土台にAPKを作れます。Android SDKは不要で、Python 3 と Java 17 以降があれば動きます。
+
+- アプリ名は「ドパガキ」、パッケージは `jp.nextstage.gaki` です。原作とは別アプリなので並べてインストールできます。
+- 署名は v2 なので、Android 7 以降で動きます。
+- アップデートするときは、毎回同じキーストアで署名してください。キーが変わると上書きインストールできません。
+
+```bash
+python3 android/build_apk.py --base 原作.apk --keystore release.p12 --storepass-file pass.txt \
+  --apksig apksig-2.3.0.jar --questions questions.json --out next-dopagaki.apk
+```
+
+APK・キーストア・`questions.json` は `.gitignore` に入れてあります。

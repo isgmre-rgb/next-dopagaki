@@ -1,2 +1,6 @@
 questions.json
 .DS_Store
+*.apk
+*.p12
+*.jks
+*.keystore

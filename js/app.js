@@ -71,7 +71,7 @@ function topBar() {
 function tabBar() {
   const tabs = [['home', '🏠', 'ホーム'], ['map', '🗺️', 'マップ'], ['gacha', '🎰', 'ガチャ'], ['stats', '📊', '記録'], ['settings', '⚙️', '設定']];
   const cur = view === 'world' ? 'map' : view;
-  return `<nav class="tabs">${tabs.map(([v, i, t]) => `<button data-act="tab" data-v="${v}" class="${cur === v ? 'on' : ''}"><span>${i}</span>${t}</button>`).join('')}</nav>`;
+  return `<nav class="tabs">${tabs.map(([v, i, t]) => `<button data-act="tab" data-v="${v}" data-nav="${v}" class="${cur === v ? 'on active' : ''}"><span>${i}</span>${t}</button>`).join('')}</nav>`;
 }
 const partnerEmoji = () => L.petById(S.partner)?.e || '🥚';
 
@@ -195,7 +195,7 @@ function playHTML() {
   const label = { stage: `ステージ ${run.stage?.no ?? ''}`, boss: 'BOSS', review: '復習', notebook: 'まちがいノート', ta: 'タイムアタック' }[run.mode];
   const retry = run.queue[run.i].retry > 0;
   return `<div class="play mode-${run.mode} fever-${fever}">
-    <div class="play-top"><button class="icon" data-act="quit" aria-label="やめる">✕</button>${top}
+    <div class="play-top"><nav><button class="icon" data-act="quit" data-nav="home" aria-label="やめる">✕</button></nav>${top}
       <span class="combo-chip ${run.combo >= 3 ? 'hot' : ''}">${run.combo >= 2 ? `🔥${run.combo}` : ''}</span></div>
     ${run.mode === 'boss' ? `<div class="boss">
       <div class="boss-sprite">${BOSSES[(run.stage?.no ?? 0) % BOSSES.length]}</div>
@@ -366,12 +366,12 @@ function resultHTML(res) {
     </div>
     ${res.bonus ? `<p class="r-note">${res.prevStars ? '★更新ボーナス' : '初クリアボーナス'} 💎+${res.bonus}</p>` : ''}
     ${res.streak ? `<p class="r-note fire">🔥 ${res.streak.count}日連続！${res.streak.used ? `（フリーズ${res.streak.used}個使用）` : ''}</p>` : ''}
-    <div class="r-actions">
+    <nav class="r-actions">
       ${nxt ? `<button class="primary full" data-act="stage" data-key="${esc(nxt.key)}">次のステージへ ▶${nxt.boss ? ' 👹' : ''}</button>` : ''}
       ${res.mode === 'stage' || res.mode === 'boss' ? `<button class="${nxt ? 'secondary' : 'primary'} full" data-act="stage" data-key="${esc(res.stageKey)}">もう一回</button>` : ''}
       ${res.mode === 'ta' ? '<button class="primary full" data-act="ta">もう一回</button>' : ''}
-      <button class="secondary full" data-act="tab" data-v="home">ホームへ</button>
-    </div>
+      <button class="secondary full" data-act="tab" data-v="home" data-nav="home">ホームへ</button>
+    </nav>
   </div>`;
 }
 const starsHTML = n => `<div class="stars-big">${[1, 2, 3].map(i => `<span class="${i <= n ? 'on' : ''}" style="animation-delay:${i * .25}s">★</span>`).join('')}</div>`;
@@ -481,7 +481,7 @@ function settings() {
   <section class="panel"><h2>バックアップ</h2>
     <p class="muted">学習記録・ジェム・相棒・読み込んだ問題をまとめて1ファイルに保存／復元します。</p>
     <button class="secondary full" data-act="export">💾 バックアップを保存</button>
-    <label class="file-btn">♻️ バックアップから復元<input type="file" accept=".json,application/json" data-file="restore"></label>
+    <label class="file-btn">♻️ バックアップから復元<input type="file" data-file="restore"></label>
   </section>
   <section class="panel"><button class="danger full" data-act="reset">すべてのデータを消す</button></section>`;
 }
@@ -511,6 +511,8 @@ async function importFile(file, mode) {
 }
 function exportBackup() {
   const data = { app: 'next-dopagaki', v: 1, exportedAt: new Date().toISOString(), state: S, bank: bankSource === 'custom' ? bank : null };
+  // Androidアプリ版では、アプリ側の保存ダイアログを使う
+  if (window.NativeFiles?.save) return window.NativeFiles.save(`next-dopagaki-${today()}.json`, JSON.stringify(data));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
   a.download = `next-dopagaki-${today()}.json`; a.click();
